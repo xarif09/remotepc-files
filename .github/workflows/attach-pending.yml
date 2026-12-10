@@ -1,0 +1,21 @@
+name: attach pending installer
+on:
+  push:
+    branches: [upload-pi-arm64]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: join parts, check sha256, attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: remotepc_0.5.9_arm64.deb
+          SHA: 5ea3bc71e3bf16fdcbdef6c989967dd38264f251cf05660556856acb81bdecc8
+          TAG: v0.5.8
+        run: |
+          cat pending/$NAME.part* > "$NAME"
+          echo "$SHA  $NAME" | sha256sum -c -
+          gh release upload "$TAG" "$NAME" --clobber -R "$GITHUB_REPOSITORY"
